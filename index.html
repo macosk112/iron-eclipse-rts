@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON ECLIPSE: Shattered Front — 3D Asymmetric Single-Player RTS</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Real-Time 3D WebGL Viewport + Crisp 2D Tactical Overlay -->
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="hud-canvas"></canvas>
+
+  <!-- ======================================================================
+       CAMPAIGN COMMAND HUB (10 BUILT-IN CAMPAIGN MISSIONS + SKIRMISH)
+       ====================================================================== -->
+  <section id="campaign-overlay">
+    <header class="campaign-header">
+      <div>
+        <div class="brand-title">IRON ECLIPSE: SHATTERED FRONT</div>
+        <div class="brand-sub">Fast-Paced 3D Asymmetric Single-Player RTS • 3 Factions • 10 Story Campaigns + Custom Skirmish</div>
+      </div>
+      <div class="campaign-header-right">
+        <div id="campaign-progress-summary">0 / 10 Campaigns Completed</div>
+        <button id="btn-open-skirmish" class="btn-secondary">⚔ Custom Skirmish</button>
+      </div>
+    </header>
+
+    <div class="campaign-body">
+      <!-- Left: 10 Built-in Campaign Missions -->
+      <aside class="mission-list-panel" id="mission-list"></aside>
+
+      <!-- Right: Selected Mission Briefing & Launch Controls -->
+      <main class="briefing-panel">
+        <div>
+          <div class="brief-act-badge" id="brief-act">Act I</div>
+          <h1 id="brief-title">M01: Outpost Lazarus</h1>
+          <div id="brief-commander">Marshal Elena Vance</div>
+          <p id="brief-text"></p>
+          <div class="brief-trait-box" id="brief-faction-trait"></div>
+
+          <!-- Mission 10 Finale Faction Selector -->
+          <div id="finale-faction-picker" class="hidden">
+            <span>Choose Your Finale Faction:</span>
+            <button class="btn-pill active" data-faction="vanguard">Terran Vanguard (Steel / Hazard Orange)</button>
+            <button class="btn-pill" data-faction="hellborn">Hellborn Swarm (Obsidian / Acid Green)</button>
+            <button class="btn-pill" data-faction="aetherian">Aetherian Synod (Pearl Gold / Cerulean)</button>
+          </div>
+
+          <div class="brief-columns">
+            <div class="brief-col">
+              <h4>Featured Tactical Mechanics</h4>
+              <ul id="brief-mechanics"></ul>
+            </div>
+            <div class="brief-col">
+              <h4>Mission Objectives</h4>
+              <ul id="brief-objectives"></ul>
+            </div>
+          </div>
+        </div>
+
+        <footer class="brief-footer">
+          <div class="difficulty-group">
+            <span>Difficulty:</span>
+            <button class="diff-btn" data-diff="recruit">Recruit</button>
+            <button class="diff-btn active" data-diff="veteran">Veteran</button>
+            <button class="diff-btn" data-diff="commander">Commander</button>
+          </div>
+          <button id="btn-launch-campaign" class="btn-primary">▶ LAUNCH CAMPAIGN MISSION</button>
+        </footer>
+      </main>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       IN-GAME TACTICAL RTS HUD
+       ====================================================================== -->
+  <section id="hud-root" class="hidden">
+    <!-- Top Resource, Orbital/Commander Calldown & Camera Strip -->
+    <header class="hud-top-bar interactive-panel">
+      <div class="res-strip">
+        <span id="hud-faction-name">Terran Vanguard</span>
+        <div class="res-item" title="Alloy (Primary Mineral Ore)"><span class="dot-alloy">◆ Alloy:</span> <span id="res-alloy">400</span></div>
+        <div class="res-item" title="Flux (Refined High-Tech Gas)"><span class="dot-flux">⬢ Flux:</span> <span id="res-flux">150</span></div>
+        <div class="res-item" title="Army Supply Used / Cap"><span class="dot-supply">▲ Supply:</span> <span id="res-supply">8 / 22</span></div>
+        <div class="res-item" title="Top-Bar Commander Energy (gained passively, via Relays & Creep Camps)"><span class="dot-energy">⚡ Cmd:</span> <span id="res-energy">45 / 150</span></div>
+        <div class="res-item"><span id="hud-timer">00:00</span></div>
+      </div>
+
+      <!-- Top-Bar Commander / Orbital Calldowns (F1, F2, F3) -->
+      <div id="commander-topbar"></div>
+
+      <!-- 3D Camera Rotation, Snap-Back & QoL Controls -->
+      <div class="top-controls">
+        <button id="btn-cam-left" class="hud-mini-btn" title="Rotate 3D Camera Left ( [ or , or Alt+Drag )">⟲ [</button>
+        <button id="btn-cam-reset" class="hud-mini-btn" title="Snap Camera Back to Default Angle ( Backspace / Home )">⌖ Snap</button>
+        <button id="btn-cam-right" class="hud-mini-btn" title="Rotate 3D Camera Right ( ] or . or Alt+Drag )">] ⟳</button>
+        <button id="btn-idle-worker" class="hud-mini-btn" title="Select Idle Worker ( ` )">👷 Idle (0)</button>
+        <button id="btn-all-army" class="hud-mini-btn" title="Select All Combat Units ( F4 )">⚔ Army [F4]</button>
+        <button id="btn-toggle-edge" class="hud-mini-btn" title="Toggle Screen-Edge Mouse Panning">Edge Pan</button>
+        <button id="btn-toggle-mute" class="hud-mini-btn" title="Toggle Procedural Sound Effects">🔊 SFX</button>
+        <button id="btn-pause-game" class="hud-mini-btn">⏸ Pause</button>
+        <button id="btn-help-keys" class="hud-mini-btn" title="View Controls & Hotkey Guide">? Keys</button>
+        <button id="btn-menu-return" class="hud-mini-btn">☰ Campaigns</button>
+      </div>
+    </header>
+
+    <!-- Live Mission Objectives Panel -->
+    <aside class="hud-objectives">
+      <div class="hud-obj-header">Mission Objectives</div>
+      <div id="hud-objectives-list"></div>
+    </aside>
+
+    <!-- Narrative Dialogue & Alert Banners -->
+    <div id="dialogue-banner" class="hidden">
+      <div id="dialogue-speaker">Commander</div>
+      <div id="dialogue-text"></div>
+    </div>
+    <div id="alert-toast" class="hidden"></div>
+
+    <!-- Controls & Grid Hotkey Guide Popover -->
+    <aside id="controls-popover" class="hidden">
+      <h4>3D Camera & Grid Hotkeys</h4>
+      <div>• <strong>Select / Box-Select:</strong> Left-Click / Drag (Double-click selects same type)</div>
+      <div>• <strong>Contextual Order:</strong> Right-Click (Move, Mine, Garrison Bastion, Focus Attack)</div>
+      <div>• <strong>3x4 Grid Hotkeys:</strong> <code>Q W E R</code> / <code>A S D F</code> / <code>Z X C V</code></div>
+      <div>• <strong>Global Macro Tabs:</strong> <code>Tab</code> cycles Selection / Build / Train / Tech (<code>F5–F8</code>)</div>
+      <div>• <strong>Top-Bar Calldowns:</strong> <code>F1</code>, <code>F2</code>, <code>F3</code></div>
+      <div>• <strong>Smart Caster Kiting:</strong> <code>D</code> toggles <em>Keep Distance</em> on Spellcasters</div>
+      <div>• <strong>Salvage Structure:</strong> Select building → <code>V</code> (75% refund!)</div>
+      <div>• <strong>Pan 3D Camera:</strong> <code>Arrow Keys</code>, <code>Middle-Drag</code>, or <code>Space + Drag</code></div>
+      <div>• <strong>Rotate & Zoom 3D:</strong> <code>[</code> / <code>]</code> or <code>Alt + Drag</code> • <code>Mouse Wheel</code> Zoom</div>
+      <div>• <strong>Instant Camera Snap-Back:</strong> <code>Backspace</code> or <code>Home</code></div>
+      <div>• <strong>Control Groups:</strong> <code>Ctrl + 1..9</code> bind, <code>1..9</code> recall (2× centers)</div>
+    </aside>
+
+    <!-- Bottom Tactical Console: Minimap + Selection Inspector + 3x4 Grid Card -->
+    <footer class="hud-bottom">
+      <div class="minimap-box interactive-panel">
+        <canvas id="minimap-canvas" width="184" height="184"></canvas>
+      </div>
+
+      <div id="selection-panel" class="interactive-panel"></div>
+
+      <div class="command-card-wrap interactive-panel">
+        <div id="command-tooltip" class="hidden"></div>
+        <div class="macro-tabs">
+          <button class="macro-tab-btn active" data-tab="selection" title="Selected Unit/Structure Commands [F5]">Select [F5]</button>
+          <button class="macro-tab-btn" data-tab="build" title="Quick-Build Any Structure [F6]">Build [F6]</button>
+          <button class="macro-tab-btn" data-tab="train" title="Global Unit Production [F7]">Train [F7]</button>
+          <button class="macro-tab-btn" data-tab="tech" title="Global Upgrades & Tech [F8]">Tech [F8]</button>
+        </div>
+        <div id="command-grid"></div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       CUSTOM SKIRMISH SETUP MODAL
+       ====================================================================== -->
+  <div id="skirmish-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>⚔ Custom Skirmish Setup</h3>
+      <div class="form-row">
+        <label for="sk-player-faction">Your Faction:</label>
+        <select id="sk-player-faction">
+          <option value="vanguard">Terran Vanguard (Steel &amp; Hazard Hardware)</option>
+          <option value="hellborn">Hellborn Swarm (Viscous Creep &amp; Acid)</option>
+          <option value="aetherian">Aetherian Synod (Pearl Gold &amp; Gravity-Tech)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sk-enemy-faction">Primary Opponent:</label>
+        <select id="sk-enemy-faction">
+          <option value="auto">Auto Asymmetric Rival</option>
+          <option value="hellborn">Hellborn Swarm</option>
+          <option value="vanguard">Terran Vanguard</option>
+          <option value="aetherian">Aetherian Synod</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sk-enemy-count">Battle Format:</label>
+        <select id="sk-enemy-count">
+          <option value="1">1v1 Duel (Twin Highways)</option>
+          <option value="2">1v1v1 Three-Way Clash (Omega Ring)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sk-biome">3D Map Biome:</label>
+        <select id="sk-biome">
+          <option value="ash_wastes">Scorched Ash Wastes</option>
+          <option value="volcanic_rift">Volcanic Caldera Rift</option>
+          <option value="crystal_basin">Aether Crystal Basin</option>
+          <option value="omega_starforge">Omega Starforge Deck</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sk-difficulty">AI Difficulty:</label>
+        <select id="sk-difficulty">
+          <option value="recruit">Recruit</option>
+          <option value="veteran" selected>Veteran</option>
+          <option value="commander">Commander</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="sk-high-res">High Starting Resources:</label>
+        <input type="checkbox" id="sk-high-res" />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-skirmish" class="btn-secondary">Cancel</button>
+        <button id="btn-start-skirmish" class="btn-primary">Start Skirmish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       VICTORY / DEFEAT SUMMARY MODAL
+       ====================================================================== -->
+  <div id="end-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="end-title" class="end-title victory">VICTORY</div>
+      <div id="end-subtitle"></div>
+      <div class="modal-actions" style="justify-content:center;">
+        <button id="btn-retry-mission" class="btn-secondary">↻ Replay</button>
+        <button id="btn-end-campaigns" class="btn-secondary">☰ Campaign Hub</button>
+        <button id="btn-next-mission" class="btn-primary">Next Campaign ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Game Engine Scripts (Zero External Dependencies — Works Offline & Locally!) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/math3d.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/campaigns.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
